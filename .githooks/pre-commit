@@ -24,12 +24,12 @@ for h in "$HOST_FULL" "$HOST_SHORT"; do
   esac
 done
 
-# 2. Block committing any file under docs/ other than docs/README.md and docs/.gitignore.
+# 2. Block committing any file under docs/local/ other than docs/local/.gitignore.
 STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
 if [ -n "$STAGED_FILES" ]; then
-  BAD_DOCS="$(printf '%s\n' "$STAGED_FILES" | grep -E '^docs/' | grep -vE '^docs/(README\.md|\.gitignore)$' || true)"
+  BAD_DOCS="$(printf '%s\n' "$STAGED_FILES" | grep -E '^docs/local/' | grep -vE '^docs/local/\.gitignore$' || true)"
   if [ -n "$BAD_DOCS" ]; then
-    echo "pre-commit: refusing to commit machine-specific file(s) under docs/:" >&2
+    echo "pre-commit: refusing to commit machine-specific file(s) under docs/local/:" >&2
     printf '  %s\n' $BAD_DOCS >&2
     exit 1
   fi

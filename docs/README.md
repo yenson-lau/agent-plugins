@@ -1,6 +1,9 @@
 # docs/
 
-This directory tracks notes that fall **outside of plugin scope** — for example, how a specific machine integrates plugins from this repository into its local environment (symlinks, local tool installs, removed standalone duplicates, or machine-specific branch modifications).
+This directory holds repository-wide documentation outside the scope of any single plugin, organized by type:
+
+- **Shared docs** (`docs/*.md`, subdirectories other than `local/`): Tracked, portable documentation such as plugin authoring guides, conventions, or architecture notes. Must never contain machine IDs or sensitive information.
+- **`docs/local/`**: Gitignored, machine-specific notes documenting how individual machines integrate these plugins into their local environments (symlinks, companion CLI tools, removed standalone duplicates, or local branch modifications).
 
 ## Privacy Principle: No Machine IDs in Version Control
 
@@ -8,6 +11,6 @@ This directory tracks notes that fall **outside of plugin scope** — for exampl
 
 Machine-specific notes often include hostnames, local usernames, absolute paths, OS/hardware details, or local setup quirks. To prevent these from leaking into git history:
 
-- `docs/.gitignore` ignores everything in this directory except `README.md` and `.gitignore` itself.
-- Keep machine-specific documentation as local, untracked files here (e.g., `<user>@<hostname>.md`).
-- Never force-add (`git add -f`) machine-specific files under `docs/`.
+- `docs/local/.gitignore` ignores everything in `docs/local/` except `.gitignore` itself.
+- Keep machine-specific documentation as local, untracked files under `docs/local/` (e.g., `docs/local/<user>@<hostname>.md`).
+- Never force-add (`git add -f`) files under `docs/local/`.
