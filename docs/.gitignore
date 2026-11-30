@@ -1,0 +1,5 @@
+# Ignore everything in docs/ except README.md and this .gitignore
+# to prevent exposing machine IDs or local system details in version control.
+*
+!.gitignore
+!README.md

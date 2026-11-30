@@ -1,0 +1,7 @@
+{
+  "name": "terminal-multiplexers",
+  "displayName": "Terminal Multiplexers",
+  "version": "1.0.0",
+  "description": "Auto-detects the active terminal multiplexer on session start and teaches agents to collaborate via shared panes and clean up ephemeral workflow panes.",
+  "repository": "https://github.com/yenson-lau/agent-plugins"
+}
