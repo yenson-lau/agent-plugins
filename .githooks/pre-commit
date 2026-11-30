@@ -1,0 +1,52 @@
+#!/usr/bin/env sh
+# Guardrails: block machine-specific docs/, hostname git emails, and leaked hostnames/paths.
+set -eu
+
+# 1. Verify git author email is configured and not a machine hostname fallback.
+USER_EMAIL="$(git config user.email || true)"
+HOST_FULL="$(hostname 2>/dev/null || true)"
+HOST_SHORT="$(hostname -s 2>/dev/null || true)"
+
+if [ -z "$USER_EMAIL" ]; then
+  echo "pre-commit: git user.email is not set. Configure a non-hostname email before committing." >&2
+  exit 1
+fi
+
+EMAIL_LOWER="$(printf '%s' "$USER_EMAIL" | tr '[:upper:]' '[:lower:]')"
+for h in "$HOST_FULL" "$HOST_SHORT"; do
+  [ -n "$h" ] || continue
+  H_LOWER="$(printf '%s' "$h" | tr '[:upper:]' '[:lower:]')"
+  case "$EMAIL_LOWER" in
+    *"@$H_LOWER"|*"@$H_LOWER."*)
+      echo "pre-commit: git user.email ($USER_EMAIL) contains local hostname '$h'. Use a non-hostname email (e.g., GitHub noreply)." >&2
+      exit 1
+      ;;
+  esac
+done
+
+# 2. Block committing any file under docs/ other than docs/README.md and docs/.gitignore.
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
+if [ -n "$STAGED_FILES" ]; then
+  BAD_DOCS="$(printf '%s\n' "$STAGED_FILES" | grep -E '^docs/' | grep -vE '^docs/(README\.md|\.gitignore)$' || true)"
+  if [ -n "$BAD_DOCS" ]; then
+    echo "pre-commit: refusing to commit machine-specific file(s) under docs/:" >&2
+    printf '  %s\n' $BAD_DOCS >&2
+    exit 1
+  fi
+fi
+
+# 3. Scan added lines for local hostname or $HOME path.
+ADDED_LINES="$(git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' || true)"
+if [ -n "$ADDED_LINES" ]; then
+  if [ -n "${HOME:-}" ] && printf '%s\n' "$ADDED_LINES" | grep -Fq -- "$HOME"; then
+    echo "pre-commit: staged changes contain local home path '$HOME'. Use '~' or a generic placeholder instead." >&2
+    exit 1
+  fi
+
+  if [ -n "$HOST_SHORT" ] && [ "${#HOST_SHORT}" -ge 4 ]; then
+    if printf '%s\n' "$ADDED_LINES" | grep -Fiq -- "$HOST_SHORT"; then
+      echo "pre-commit: staged changes appear to contain local hostname '$HOST_SHORT'." >&2
+      exit 1
+    fi
+  fi
+fi

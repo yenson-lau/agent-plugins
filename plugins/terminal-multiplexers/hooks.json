@@ -1,0 +1,11 @@
+{
+  "terminal-multiplexer-detect": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./scripts/detect-mux.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
