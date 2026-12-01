@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Guardrails: block pushing local/local/* branches and validate plugins before push.
+# Guardrails: restrict pushes to pr/** branches and validate plugins before push.
 set -eu
 
 ZERO_SHA="0000000000000000000000000000000000000000"
@@ -19,6 +19,14 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     refs/heads/local|refs/heads/local/*)
       echo "pre-push: refusing to push to remote local branch '$remote_ref'." >&2
       exit 1
+      ;;
+    refs/heads/pr/*)
+      ;;
+    *)
+      if [ "${ALLOW_NON_PR_PUSH:-0}" != "1" ]; then
+        echo "pre-push: refusing to push non-PR ref '$remote_ref'. Only 'pr/**' branches may be pushed (set ALLOW_NON_PR_PUSH=1 to override)." >&2
+        exit 1
+      fi
       ;;
   esac
 

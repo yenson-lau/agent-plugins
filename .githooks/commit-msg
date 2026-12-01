@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+# Guardrails: block local hostnames, home paths, and secret patterns in commit messages.
+set -eu
+
+MSG_FILE="${1:-}"
+[ -n "$MSG_FILE" ] && [ -f "$MSG_FILE" ] || exit 0
+
+MSG="$(grep -v '^#' "$MSG_FILE" || true)"
+[ -n "$MSG" ] || exit 0
+
+HOST_SHORT="$(hostname -s 2>/dev/null || true)"
+
+if [ -n "${HOME:-}" ] && printf '%s\n' "$MSG" | grep -Fq -- "$HOME"; then
+  echo "commit-msg: commit message contains local home path '$HOME'." >&2
+  exit 1
+fi
+
+if [ -n "$HOST_SHORT" ] && [ "${#HOST_SHORT}" -ge 4 ]; then
+  if printf '%s\n' "$MSG" | grep -Fiq -- "$HOST_SHORT"; then
+    echo "commit-msg: commit message contains local hostname '$HOST_SHORT'." >&2
+    exit 1
+  fi
+fi
+
+ABS_HOME_HITS="$(
+  printf '%s\n' "$MSG" \
+    | grep -oE '/(home|Users)/[A-Za-z0-9._-]+' \
+    | grep -Ev '^/(home|Users)/(user|username|yourname|example|runner|ubuntu|vscode|codespace)$' \
+    || true
+)"
+if [ -n "$ABS_HOME_HITS" ]; then
+  echo "commit-msg: commit message contains an absolute user home path ($ABS_HOME_HITS)." >&2
+  exit 1
+fi
+
+SECRET_REGEX='(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-(proj-|ant-)?[A-Za-z0-9_-]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----)'
+if printf '%s\n' "$MSG" | grep -Eq -- "$SECRET_REGEX"; then
+  echo "commit-msg: commit message appears to contain a secret, API token, or private key." >&2
+  exit 1
+fi

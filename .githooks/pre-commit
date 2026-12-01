@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# Guardrails: block machine-specific docs/, hostname git emails, and leaked hostnames/paths.
+# Guardrails: block machine-specific docs/local/, hostname git emails,
+# leaked hostnames, absolute home paths, and common secret/token patterns.
 set -eu
 
 # 1. Verify git author email is configured and not a machine hostname fallback.
@@ -18,7 +19,7 @@ for h in "$HOST_FULL" "$HOST_SHORT"; do
   H_LOWER="$(printf '%s' "$h" | tr '[:upper:]' '[:lower:]')"
   case "$EMAIL_LOWER" in
     *"@$H_LOWER"|*"@$H_LOWER."*)
-      echo "pre-commit: git user.email ($USER_EMAIL) contains local hostname '$h'. Use a non-hostname email (e.g., GitHub noreply)." >&2
+      echo "pre-commit: git user.email ($USER_EMAIL) contains local hostname '$h'. Use a non-hostname email." >&2
       exit 1
       ;;
   esac
@@ -35,18 +36,43 @@ if [ -n "$STAGED_FILES" ]; then
   fi
 fi
 
-# 3. Scan added lines for local hostname or $HOME path.
-ADDED_LINES="$(git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' || true)"
-if [ -n "$ADDED_LINES" ]; then
-  if [ -n "${HOME:-}" ] && printf '%s\n' "$ADDED_LINES" | grep -Fq -- "$HOME"; then
+# 3. Scan added lines across all staged files for this machine's $HOME or hostname.
+ADDED_ALL="$(git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' || true)"
+if [ -n "$ADDED_ALL" ]; then
+  if [ -n "${HOME:-}" ] && printf '%s\n' "$ADDED_ALL" | grep -Fq -- "$HOME"; then
     echo "pre-commit: staged changes contain local home path '$HOME'. Use '~' or a generic placeholder instead." >&2
     exit 1
   fi
 
   if [ -n "$HOST_SHORT" ] && [ "${#HOST_SHORT}" -ge 4 ]; then
-    if printf '%s\n' "$ADDED_LINES" | grep -Fiq -- "$HOST_SHORT"; then
+    if printf '%s\n' "$ADDED_ALL" | grep -Fiq -- "$HOST_SHORT"; then
       echo "pre-commit: staged changes appear to contain local hostname '$HOST_SHORT'." >&2
       exit 1
     fi
+  fi
+fi
+
+# 4. Scan added lines (excluding .githooks/ definitions) for generic home paths & secrets.
+ADDED_NON_HOOKS="$(git diff --cached -U0 --diff-filter=ACMR -- . ':!.githooks/' | grep -E '^\+[^+]' || true)"
+if [ -n "$ADDED_NON_HOOKS" ]; then
+  # Generic /home/<user> or /Users/<user> paths (ignoring common doc placeholders).
+  ABS_HOME_HITS="$(
+    printf '%s\n' "$ADDED_NON_HOOKS" \
+      | grep -oE '/(home|Users)/[A-Za-z0-9._-]+' \
+      | grep -Ev '^/(home|Users)/(user|username|yourname|example|runner|ubuntu|vscode|codespace)$' \
+      || true
+  )"
+  if [ -n "$ABS_HOME_HITS" ]; then
+    echo "pre-commit: staged changes contain an absolute user home path:" >&2
+    printf '  %s\n' $ABS_HOME_HITS >&2
+    echo "Use '~' or a generic placeholder like '/home/<user>' instead." >&2
+    exit 1
+  fi
+
+  # Common API key, token, and private key patterns.
+  SECRET_REGEX='(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-(proj-|ant-)?[A-Za-z0-9_-]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----)'
+  if printf '%s\n' "$ADDED_NON_HOOKS" | grep -Eq -- "$SECRET_REGEX"; then
+    echo "pre-commit: staged changes appear to contain a secret, API token, or private key." >&2
+    exit 1
   fi
 fi
