@@ -41,7 +41,7 @@ Outside of a multiplexer, it outputs `{}` and injects nothing.
 Encodes three core principles for agents running alongside a user in a multiplexer:
 
 1. **Always check for a multiplexer environment** — knowing you share a multiplexer changes how you interact throughout the whole session.
-2. **Treat the session/space as a shared communication surface** — freely use or create readable panes side by side (e.g., `delta` for diffs, `bat` for files, `terminal-browser` for web views) and keep open display panes up to date as you iterate.
+2. **Treat the session/space as a shared communication surface** — freely use or create readable panes side by side (e.g., `delta` for diffs, `bat` for files, `terminal-browser` for web views), proactively display plans, markdown files, and documents you expect the user to review, and keep open display panes up to date as you iterate.
 3. **Clean up ephemeral workflow panes** — close/remove panes, tabs/windows, or sessions created for internal workflow tasks once finished.
 
 ## Recommended Companion Tools
