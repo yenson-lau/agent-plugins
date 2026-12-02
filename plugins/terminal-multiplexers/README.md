@@ -31,7 +31,7 @@ terminal-multiplexers/
 At the start of each new conversation, `scripts/detect-mux.py` inspects the environment for multiplexer variables and injects a short system message when one is active — for example:
 
 ```text
-Terminal multiplexer active: Rex (TERM_PROGRAM=rex, REX_BLOCK=block:...).
+Terminal multiplexer active: Rex (TERM_PROGRAM=rex, REX_BLOCK=block:...). Load the `terminal-multiplexers` skill—it applies to this entire session.
 ```
 
 Outside of a multiplexer, it outputs `{}` and injects nothing.
@@ -41,13 +41,14 @@ Outside of a multiplexer, it outputs `{}` and injects nothing.
 Encodes three core principles for agents running alongside a user in a multiplexer:
 
 1. **Always check for a multiplexer environment** — knowing you share a multiplexer changes how you interact throughout the whole session.
-2. **Treat the session/space as a shared communication surface** — freely use or create readable panes side by side (e.g., `delta` for diffs, `bat` for files, `terminal-browser` for web views), proactively display plans, markdown files, and documents you expect the user to review, and keep open display panes up to date as you iterate.
+2. **Treat the session/space as a shared communication surface** — freely use or create readable panes side by side (e.g., `leaf --watch` for markdown, `delta` for diffs, `bat` for files, `terminal-browser` for web views), proactively display plans, markdown files, and documents you expect the user to review, and keep open display panes up to date as you iterate.
 3. **Clean up ephemeral workflow panes** — close/remove panes, tabs/windows, or sessions created for internal workflow tasks once finished.
 
 ## Recommended Companion Tools
 
 For readable side-by-side panes:
 
+- [`leaf`](https://leaf.rivolink.mg/) (`leaf-markdown-viewer`) — terminal markdown viewer with `--watch` live auto-reload
 - [`delta`](https://github.com/dandavison/delta) — syntax-highlighted diffs with word-level inline highlights
 - [`bat`](https://github.com/sharkdp/bat) — syntax-highlighted file viewer with paging
 

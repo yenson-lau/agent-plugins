@@ -4,9 +4,10 @@ description: >-
   ALWAYS check whether you are running inside a terminal multiplexer (Rex,
   Herdr Desktop, cmux, tmux, zellij, WezTerm, Kitty, screen) — being in one
   changes how you interact with the user throughout the session. When you and
-  the user share a multiplexer environment, use this skill to detect it, freely
-  use or create panes in the same session/space as a live collaborative surface,
-  and clean up any ephemeral workflow panes you open.
+  the user share a multiplexer environment, use this skill to detect it,
+  proactively display plans, markdown docs, artifacts, or diffs in side panes as
+  a live collaborative surface, and clean up any ephemeral workflow panes you
+  open.
 ---
 
 # Terminal Multiplexers (Auto-Detect)
@@ -16,7 +17,11 @@ Multiple terminal multiplexers may be installed on this machine (Rex, Herdr Desk
 ## 1. Core Principles
 
 1. **Always check for a multiplexer environment**: Check early as a baseline habit, not only when you are about to show a diff or asked to touch a pane. Being in a shared multiplexer changes how you interact with the user across the whole session.
-2. **Treat the session/space as a shared communication surface**: When both you and the user are in the same multiplexer environment, freely use or create panes within that same session/space to communicate and collaborate side by side — rather than forcing everything through linear chat text. Whenever you draft a plan, markdown file, artifact, or other document you expect the user to review, **proactively display it in a pane** (e.g., with `bat --paging=always`, `delta --paging=always` for diffs, or `terminal-browser` for web views) instead of just dropping a file path and waiting to be asked. Keep user-facing panes in the same session/space so the user actually sees them, and **keep open display panes up to date** as you iterate instead of leaving stale views open after subsequent edits.
+2. **Treat the session/space as a shared communication surface**: When both you and the user are in the same multiplexer environment, freely use or create panes within that same session/space to communicate and collaborate side by side — rather than forcing everything through linear chat text. Whenever you draft a plan, markdown file, artifact, or other document you expect the user to review, **proactively display it in a pane** in the same session/space instead of just dropping a file path and waiting to be asked, and **keep open display panes up to date** as you iterate:
+   - **Markdown / plans / artifacts**: Prefer `leaf --watch <file>` (reloads automatically on edits, so only open a pane once per file); fall back to `bat --paging=always` or `less` if `leaf` is unavailable.
+   - **Code / plain files**: `bat --paging=always <file>` (or `less`).
+   - **Diffs**: `delta --paging=always`.
+   - **Web views / interactive pages**: `terminal-browser`.
 3. **Clean up ephemeral workflow panes**: If you open panes, tabs/windows, or sessions for internal workflow purposes (e.g., downloading files, running a one-off script, or background helpers) rather than to display results to the user, **close/remove them once you are done**. Only leave open panes that are meant for the user to view or interact with.
 
 ---
