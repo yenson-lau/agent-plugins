@@ -80,7 +80,10 @@ def main() -> None:
 
     name, signals = detected
     sig_str = ", ".join(signals)
-    msg = f"Terminal multiplexer active: {name} ({sig_str})."
+    msg = (
+        f"Terminal multiplexer active: {name} ({sig_str}). "
+        "Load the `terminal-multiplexers` skill—it applies to this entire session."
+    )
     out = {
         "injectSteps": [
             {
