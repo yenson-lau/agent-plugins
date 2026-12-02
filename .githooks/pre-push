@@ -32,6 +32,22 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 
   if [ "$local_sha" != "$ZERO_SHA" ]; then
     NEED_VALIDATE=1
+    if git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+      changed_plugins="$(
+        git diff --name-only "origin/main..$local_sha" -- 'plugins/' \
+          | awk -F/ 'NF >= 2 { print $2 }' \
+          | sort -u
+      )"
+      for plugin_name in $changed_plugins; do
+        manifest="plugins/$plugin_name/plugin.json"
+        if ! git cat-file -e "origin/main:$manifest" 2>/dev/null || ! git cat-file -e "$local_sha:$manifest" 2>/dev/null; then
+          continue
+        fi
+        if ! git diff "origin/main..$local_sha" -- "$manifest" | grep -q '^[+-][[:space:]]*"version"[[:space:]]*:'; then
+          echo "pre-push: warning: '$plugin_name' changed relative to origin/main without bumping 'version' in $manifest." >&2
+        fi
+      done
+    fi
   fi
 done
 

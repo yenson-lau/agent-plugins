@@ -48,7 +48,7 @@ Encodes three core principles for agents running alongside a user in a multiplex
 
 For readable side-by-side panes:
 
-- `leaf` — terminal markdown viewer with `--watch` live auto-reload
+- [`leaf`](https://leaf.rivolink.mg/) (`leaf-markdown-viewer`) — terminal markdown viewer with `--watch` live auto-reload
 - [`delta`](https://github.com/dandavison/delta) — syntax-highlighted diffs with word-level inline highlights
 - [`bat`](https://github.com/sharkdp/bat) — syntax-highlighted file viewer with paging
 

@@ -40,6 +40,7 @@
 - **Clean every `pr/**` branch of sensitive information before pushing or opening a PR**:
   - Audit both the final diff and the **full commit history** of the branch (`git log -p origin/main..HEAD`) for secrets, credentials, tokens, machine IDs, hostnames, local paths, or machine-specific notes.
   - If sensitive data or machine-specific edits ever appeared in an intermediate commit, rewrite/squash the branch cleanly before pushing (do not merely delete them in a follow-up commit).
+- **Ask about version bumps for modified plugins**: Before pushing a PR that modifies an existing plugin under `plugins/<plugin-name>/`, ask the user whether and how to bump `version` in `plugins/<plugin-name>/plugin.json` (SemVer: patch for fixes/docs, minor for new features/behaviors, major for breaking changes).
 - Before opening a PR that adds or modifies a plugin, validate it with:
   ```sh
   agy plugin validate plugins/<plugin-name> --strict
@@ -51,4 +52,4 @@ Enabling `git config core.hooksPath .githooks` activates:
 
 - **`.githooks/pre-commit`**: Blocks unset or hostname-based `git user.email`, blocks staged files under `docs/local/` other than `docs/local/.gitignore`, and scans added lines for the local hostname, `$HOME`, generic absolute home paths, and common secret/token patterns.
 - **`.githooks/commit-msg`**: Blocks commit messages containing local hostnames, absolute home paths, or common secret/token patterns.
-- **`.githooks/pre-push`**: Restricts pushes strictly to `pr/**` branches (blocking `main`, `local`, `local/*`, and any other non-`pr/**` ref) and validates all plugins under `plugins/` via `agy plugin validate --strict` when `agy` is available.
+- **`.githooks/pre-push`**: Restricts pushes strictly to `pr/**` branches (blocking `main`, `local`, `local/*`, and any other non-`pr/**` ref), warns (non-blocking) if an existing plugin changed relative to `origin/main` without bumping `version` in `plugin.json`, and validates all plugins under `plugins/` via `agy plugin validate --strict` when `agy` is available.
