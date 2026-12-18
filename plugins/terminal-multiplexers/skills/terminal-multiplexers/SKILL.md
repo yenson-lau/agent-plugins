@@ -22,7 +22,11 @@ Multiple terminal multiplexers may be installed on this machine (Rex, Herdr Desk
    - **Code / plain files**: `bat --paging=always <file>` (or `less`).
    - **Diffs**: `delta --paging=always`.
    - **Web views / interactive pages**: `terminal-browser`.
-3. **Clean up ephemeral workflow panes**: If you open panes, tabs/windows, or sessions for internal workflow purposes (e.g., downloading files, running a one-off script, or background helpers) rather than to display results to the user, **close/remove them once you are done**. Only leave open panes that are meant for the user to view or interact with.
+3. **Design for split-pane column limits**: A side-by-side split pane is typically narrow (~65–85 columns), and TUI viewers like `leaf` use additional columns for borders, line-number gutters, padding, and scrollbars.
+   - **Mermaid diagrams in `leaf`**: `leaf` renders Mermaid natively, **but falls back to raw source** (`mermaid · not rendered, needs N columns, has M`) when the rendered width exceeds the pane's columns, and adds heavy vertical padding around edge labels. Keep Mermaid diagrams simple and vertical (`flowchart TD`, concise single-line labels, no literal `\n`, no wide parallel branches) — or use a compact Unicode box-drawing diagram (≤ ~60 columns) when you need nested boundaries or denser layout in a split pane.
+   - **Code blocks, ASCII diagrams, and wide tables**: Keep preformatted blocks compact (≤ ~60 columns for half-width splits) so lines aren't clipped.
+   - **Verify or widen**: Check how a doc renders at split width (`leaf --inline plain:70 <file>` or capturing the side pane). If a wide diagram/table is unavoidable, open it in a full-width tab/window (e.g., `rex window new`) instead of a narrow split.
+4. **Clean up ephemeral workflow panes**: If you open panes, tabs/windows, or sessions for internal workflow purposes (e.g., downloading files, running a one-off script, or background helpers) rather than to display results to the user, **close/remove them once you are done**. Only leave open panes that are meant for the user to view or interact with.
 
 ---
 

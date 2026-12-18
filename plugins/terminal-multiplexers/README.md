@@ -38,11 +38,12 @@ Outside of a multiplexer, it outputs `{}` and injects nothing.
 
 ### Skill (`terminal-multiplexers`)
 
-Encodes three core principles for agents running alongside a user in a multiplexer:
+Encodes four core principles for agents running alongside a user in a multiplexer:
 
 1. **Always check for a multiplexer environment** — knowing you share a multiplexer changes how you interact throughout the whole session.
 2. **Treat the session/space as a shared communication surface** — freely use or create readable panes side by side (e.g., `leaf --watch` for markdown, `delta` for diffs, `bat` for files, `terminal-browser` for web views), proactively display plans, markdown files, and documents you expect the user to review, and keep open display panes up to date as you iterate.
-3. **Clean up ephemeral workflow panes** — close/remove panes, tabs/windows, or sessions created for internal workflow tasks once finished.
+3. **Design for split-pane column limits** -- keep Mermaid diagrams simple and vertical (or use compact Unicode box diagrams), keep preformatted blocks narrow (`<= ~60` columns), and verify split-width rendering or open wide views in a full-width tab or window.
+4. **Clean up ephemeral workflow panes** — close/remove panes, tabs/windows, or sessions created for internal workflow tasks once finished.
 
 ## Recommended Companion Tools
 
