@@ -6,6 +6,7 @@ A collection of plugins (skills, hooks, rules, and MCP configurations) for AI co
 
 | Plugin | Description |
 | --- | --- |
+| [`kernel-browser`](./plugins/kernel-browser/) | Connects agents to Kernel's hosted cloud Chromium MCP server with short-burst cost discipline, server-side Playwright extraction, and human-in-the-loop Live View handoff. |
 | [`terminal-multiplexers`](./plugins/terminal-multiplexers/) | Auto-detects active terminal multiplexers on session start and teaches agents to collaborate via shared panes and clean up ephemeral workflow panes. |
 
 ## Installation

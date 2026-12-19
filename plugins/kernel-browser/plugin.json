@@ -1,0 +1,7 @@
+{
+  "name": "kernel-browser",
+  "displayName": "Kernel Browser",
+  "version": "1.0.0",
+  "description": "Cloud Chromium browsing via Kernel's hosted MCP server with short-burst cost discipline, server-side Playwright extraction, and human-in-the-loop Live View verification.",
+  "repository": "https://github.com/yenson-lau/agent-plugins"
+}
